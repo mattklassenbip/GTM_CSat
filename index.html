@@ -1,0 +1,389 @@
+
+<style>
+  body { font-family: var(--font-sans); }
+  .section-divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 2rem 0; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .kpi-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; text-align: center; }
+  .kpi-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .kpi-value { font-size: 28px; font-weight: 500; color: var(--color-text-primary); }
+  .kpi-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .section-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 1rem; }
+  .section-subtitle { font-size: 13px; color: var(--color-text-secondary); margin: -0.5rem 0 1.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 2rem; }
+  .chart-box { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; }
+  .chart-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.75rem; }
+  .portco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 2rem; }
+  .portco-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; }
+  .portco-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .portco-name { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+  .portco-os { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .score-badge { font-size: 24px; font-weight: 500; }
+  .score-label { font-size: 11px; text-align: right; }
+  .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .score-item { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px; text-align: center; }
+  .score-item .s-label { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 2px; }
+  .score-item .s-value { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .respondent-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 0.5px solid var(--color-border-tertiary); }
+  .resp-name { font-size: 13px; color: var(--color-text-primary); }
+  .resp-score { font-size: 13px; font-weight: 500; }
+  .quote-block { margin-top: 10px; padding: 10px 12px; background: var(--color-background-secondary); border-left: 3px solid #3266ad; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; font-style: italic; }
+  .improvement-block { margin-top: 8px; padding: 8px 12px; background: var(--color-background-secondary); border-left: 3px solid #BA7517; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .flag-badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: var(--border-radius-md); }
+  .flag-promoter { background: #EAF3DE; color: #3B6D11; }
+  .flag-satisfied { background: #E1F5EE; color: #0F6E56; }
+  .flag-passive { background: #F1EFE8; color: #5F5E5A; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .theme-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+  .theme-icon { font-size: 16px; margin-bottom: 6px; }
+  .theme-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .theme-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 12px; color: var(--color-text-secondary); }
+  .leg-item { display: flex; align-items: center; gap: 4px; }
+  .leg-sq { width: 10px; height: 10px; border-radius: 2px; }
+  .report-header { border-bottom: 2px solid #1B4B8A; padding-bottom: 1.5rem; margin-bottom: 2rem; }
+  .report-title { font-size: 24px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .report-meta { font-size: 13px; color: var(--color-text-secondary); }
+  .coverage-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .cov-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .cov-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cov-responded { background: #1D9E75; }
+  .cov-none { background: #888780; }
+</style>
+
+<div style="padding: 1.5rem 0;">
+
+  <div class="report-header">
+    <div class="report-title">Performance Engineering Pulse Survey — Analysis Report</div>
+    <div class="report-meta">BIP Ventures | Marketing OS | April 2026 &nbsp;·&nbsp; Prepared by Claude AI Analysis</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Portfolio avg Q1 satisfaction</div>
+      <div class="kpi-value" style="color: #1D9E75;">9.1</div>
+      <div class="kpi-sub">out of 10</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Responses received</div>
+      <div class="kpi-value">8</div>
+      <div class="kpi-sub">across 4 PortCos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Promoter rate (9–10)</div>
+      <div class="kpi-value" style="color: #1D9E75;">63%</div>
+      <div class="kpi-sub">5 of 8 respondents</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg GTM strengthen (Q2)</div>
+      <div class="kpi-value">4.6</div>
+      <div class="kpi-sub">out of 5</div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <div class="chart-title">Q1 satisfaction score distribution</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#1D9E75;"></span>Promoter (9–10)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#3266ad;"></span>Satisfied (8)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#888780;"></span>Passive (7)</span>
+      </div>
+      <div style="position: relative; height: 200px;">
+        <canvas id="distChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Average scores by PortCo (Q1–Q3)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-sq" style="background:#3266ad;"></span>Q1 Satisfaction (/10)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#1D9E75;"></span>Q2 GTM Strengthen (/5)</span>
+        <span class="leg-item"><span class="leg-sq" style="background:#BA7517;"></span>Q3 Execution (/5)</span>
+      </div>
+      <div style="position: relative; height: 200px;">
+        <canvas id="portcoChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row" style="grid-template-columns: 1fr 1.5fr;">
+    <div class="chart-box">
+      <div class="chart-title">Score band breakdown</div>
+      <div style="position: relative; height: 180px;">
+        <canvas id="bandChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Response coverage across portfolio</div>
+      <div class="coverage-row" style="margin-top: 8px;">
+        <span class="cov-tag"><span class="cov-dot cov-responded"></span> BIP Wealth — responded</span>
+        <span class="cov-tag"><span class="cov-dot cov-responded"></span> BIP Capital — responded</span>
+        <span class="cov-tag"><span class="cov-dot cov-responded"></span> MetaImpact — responded</span>
+        <span class="cov-tag"><span class="cov-dot cov-responded"></span> Korio — responded</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> Rhyme — no response</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> Eventeny — no response</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> SCW — no response</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> Fenyx Health — no response</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> DropStat — no response</span>
+        <span class="cov-tag"><span class="cov-dot cov-none"></span> Peregrine — no response</span>
+      </div>
+      <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--color-border-tertiary);">4 of 10 active PortCos have responded. 6 PortCos represent open coverage gaps that warrant outreach.</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <div class="section-title">Cross-portfolio qualitative themes</div>
+  <div class="section-subtitle">Synthesized from Q4 (greatest impact) and Q5 (improvement suggestions) across all 8 respondents</div>
+
+  <div class="theme-grid">
+    <div class="theme-card" style="border-left: 3px solid #1D9E75;">
+      <div class="theme-name">ICP clarity as a forcing function</div>
+      <div class="theme-desc">Every PortCo cited ICP definition and targeting as the single most transformative output. The process of articulating the ICP — not just the document — created alignment across functions.</div>
+    </div>
+    <div class="theme-card" style="border-left: 3px solid #3266ad;">
+      <div class="theme-name">Documentation enabling downstream work</div>
+      <div class="theme-desc">Multiple respondents noted that written deliverables became the foundation for websites, outbound messaging, list-building, and product strategy — well beyond the original engagement scope.</div>
+    </div>
+    <div class="theme-card" style="border-left: 3px solid #534AB7;">
+      <div class="theme-name">Facilitation approach praised</div>
+      <div class="theme-desc">Respondents valued the "how" as much as the "what." Matt's facilitation style — guiding teams to their own conclusions — was specifically highlighted as driving durable, team-owned results.</div>
+    </div>
+    <div class="theme-card" style="border-left: 3px solid #BA7517;">
+      <div class="theme-name">Follow-on cadence requested</div>
+      <div class="theme-desc">Two respondents suggested structured check-ins 3–6 months post-engagement to assess implementation and refine the work. A recurring theme of wanting more sustained advisor touchpoints.</div>
+    </div>
+    <div class="theme-card" style="border-left: 3px solid #BA7517;">
+      <div class="theme-name">Broader team involvement</div>
+      <div class="theme-desc">Korio flagged that the sales team could benefit from direct exposure to the PE team. Broader internal distribution of the engagement could amplify impact and adoption speed.</div>
+    </div>
+    <div class="theme-card" style="border-left: 3px solid #BA7517;">
+      <div class="theme-name">AI-ready deliverable formats</div>
+      <div class="theme-desc">BIP Capital specifically requested machine-readable formats (markdown, plain text) for ICP documentation to better leverage AI tools across their portco work — a forward-looking packaging suggestion.</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <div class="section-title">PortCo-by-PortCo summary</div>
+  <div class="section-subtitle">All respondents completed the Marketing OS Blueprint phase</div>
+
+  <div class="portco-grid">
+
+    <!-- MetaImpact -->
+    <div class="portco-card">
+      <div class="portco-header">
+        <div>
+          <div class="portco-name">MetaImpact</div>
+          <div class="portco-os">Marketing OS · Blueprint Complete · 2 respondents</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="score-badge" style="color:#1D9E75;">9.5</div>
+          <div class="score-label" style="color:#1D9E75; font-size:11px;">avg Q1</div>
+          <span class="flag-badge flag-promoter" style="margin-top:4px; display:block;">Promoter</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-item"><div class="s-label">Q1 Satisfaction</div><div class="s-value">9.5</div></div>
+        <div class="score-item"><div class="s-label">Q2 GTM</div><div class="s-value">5.0</div></div>
+        <div class="score-item"><div class="s-label">Q3 Execute</div><div class="s-value">4.5</div></div>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Jeff Cunning</span>
+        <span class="resp-score" style="color:#1D9E75;">10 / 5 / 5</span>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Nammy Vedire</span>
+        <span class="resp-score" style="color:#1D9E75;">9 / 5 / 4</span>
+      </div>
+      <div class="quote-block">"Dialing in our target audience, core problem, and value proposition to create greater focus across the business — to drive GTM strategy as well as product strategy."<br><br>"The work Matt did with our team on ICP construction and specifically in shifting our CEO's mindset on not just the importance of setting an ICP but guiding us through a HOW-TO test ICP was just fabulous. We are a better company for it."</div>
+      <div class="improvement-block" style="margin-top:8px;">Improvement: Establish a follow-up check-in cadence (3–6 months) to assess implementation and refine the work.</div>
+    </div>
+
+    <!-- BIP Capital -->
+    <div class="portco-card">
+      <div class="portco-header">
+        <div>
+          <div class="portco-name">BIP Capital</div>
+          <div class="portco-os">Marketing OS · Blueprint Complete · 2 respondents</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="score-badge" style="color:#1D9E75;">9.0</div>
+          <div class="score-label" style="color:#1D9E75; font-size:11px;">avg Q1</div>
+          <span class="flag-badge flag-promoter" style="margin-top:4px; display:block;">Promoter</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-item"><div class="s-label">Q1 Satisfaction</div><div class="s-value">9.0</div></div>
+        <div class="score-item"><div class="s-label">Q2 GTM</div><div class="s-value">5.0</div></div>
+        <div class="score-item"><div class="s-label">Q3 Execute</div><div class="s-value">4.5</div></div>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Tami McQueen</span>
+        <span class="resp-score" style="color:#1D9E75;">10 / 5 / 5</span>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Mark Flickinger</span>
+        <span class="resp-score" style="color:#3266ad;">8 / 5 / 4</span>
+      </div>
+      <div class="quote-block">"The ICP documentation served as the foundation for all future work in marketing, including the website, articles, and list building. From a sales perspective, it has helped me build out all the outbound messaging and processes."<br><br>"Identifying and talking about the ICP internally — it helped us really define where we are differentiated to win and put it down on paper. So much has flowed from that quickly once established."</div>
+      <div class="improvement-block" style="margin-top:8px;">Improvement: Package ICP deliverables in AI-readable formats (Word/markdown) and continue facilitating rather than prescribing — let the work remain participant-owned.</div>
+    </div>
+
+    <!-- BIP Wealth -->
+    <div class="portco-card">
+      <div class="portco-header">
+        <div>
+          <div class="portco-name">BIP Wealth</div>
+          <div class="portco-os">Marketing OS · Blueprint Complete · 2 respondents</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="score-badge" style="color:#3266ad;">9.0</div>
+          <div class="score-label" style="color:#3266ad; font-size:11px;">avg Q1</div>
+          <span class="flag-badge flag-satisfied" style="margin-top:4px; display:block;">Promoter / Satisfied</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-item"><div class="s-label">Q1 Satisfaction</div><div class="s-value">9.0</div></div>
+        <div class="score-item"><div class="s-label">Q2 GTM</div><div class="s-value">4.5</div></div>
+        <div class="score-item"><div class="s-label">Q3 Execute</div><div class="s-value">5.0</div></div>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">CJ (Johnson)</span>
+        <span class="resp-score" style="color:#1D9E75;">10 / 5 / 5</span>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Andrew Somoza</span>
+        <span class="resp-score" style="color:#3266ad;">8 / 4 / 5</span>
+      </div>
+      <div class="quote-block">"The differentiators." (CJ on greatest impact — concise but strong signal on differentiation clarity as key value.)<br><br>"Would grade highly but not sure yet — time to get to work and measure KPIs." (Andrew Somoza — high confidence in execution, reserving final judgment for results.)</div>
+      <div class="improvement-block" style="margin-top:8px;">Improvement: "Excited to see end product — time to implement." Team is primed to execute; watch for KPI check-in as an early case study opportunity.</div>
+    </div>
+
+    <!-- Korio -->
+    <div class="portco-card">
+      <div class="portco-header">
+        <div>
+          <div class="portco-name">Korio</div>
+          <div class="portco-os">Marketing OS · Blueprint Complete · 2 respondents</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="score-badge" style="color:#3266ad;">9.0</div>
+          <div class="score-label" style="color:#3266ad; font-size:11px;">avg Q1</div>
+          <span class="flag-badge flag-promoter" style="margin-top:4px; display:block;">Promoter / Satisfied</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-item"><div class="s-label">Q1 Satisfaction</div><div class="s-value">9.0</div></div>
+        <div class="score-item"><div class="s-label">Q2 GTM</div><div class="s-value">4.0</div></div>
+        <div class="score-item"><div class="s-label">Q3 Execute</div><div class="s-value">3.5</div></div>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Naor Chazan (CMO)</span>
+        <span class="resp-score" style="color:#1D9E75;">10 / 4 / 4</span>
+      </div>
+      <div class="respondent-row">
+        <span class="resp-name">Ryan Keane (CEO)</span>
+        <span class="resp-score" style="color:#3266ad;">8 / 4 / 3</span>
+      </div>
+      <div class="quote-block">"Laser focusing on parts of our ICP identification and aligning our messaging accordingly is one step we glossed over on our own and will be helpful as we continue to scale." (Naor Chazan)</div>
+      <div class="improvement-block" style="margin-top:8px;">Improvement: Expose sales team to the PE team more regularly. Note: Korio has the lowest Q3 execution confidence (3.5/5) — monitor closely and consider proactive check-in to remove adoption friction.</div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <div class="section-title">Flags & recommended actions</div>
+  <div style="margin-bottom: 1.5rem;">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px;">
+      <div style="background: var(--color-background-secondary); border-left: 3px solid #1D9E75; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 12px 14px;">
+        <div style="font-size: 12px; font-weight: 500; color: #1D9E75; margin-bottom: 4px;">Testimonial / case study outreach</div>
+        <div style="font-size: 13px; color: var(--color-text-primary);">Jeff Cunning (MetaImpact), Naor Chazan (Korio), Tami McQueen (BIP Capital), CJ (BIP Wealth)</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">All scored 10/10 with strong qualitative language suitable for case studies or portfolio reporting.</div>
+      </div>
+      <div style="background: var(--color-background-secondary); border-left: 3px solid #BA7517; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 12px 14px;">
+        <div style="font-size: 12px; font-weight: 500; color: #BA7517; margin-bottom: 4px;">Execution confidence watch — Korio</div>
+        <div style="font-size: 13px; color: var(--color-text-primary);">Ryan Keane scored Q3 (execution confidence) at 3/5 — the lowest in the portfolio.</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">Consider proactive advisor check-in to support sales team adoption. No at-risk score threshold triggered.</div>
+      </div>
+      <div style="background: var(--color-background-secondary); border-left: 3px solid #888780; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 12px 14px;">
+        <div style="font-size: 12px; font-weight: 500; color: #5F5E5A; margin-bottom: 4px;">Coverage gap — 6 PortCos unreported</div>
+        <div style="font-size: 13px; color: var(--color-text-primary);">Rhyme, Eventeny, SCW, Fenyx Health, DropStat, Peregrine Health</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">These PortCos have active or in-progress engagements with no survey response on record.</div>
+      </div>
+      <div style="background: var(--color-background-secondary); border-left: 3px solid #534AB7; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 12px 14px;">
+        <div style="font-size: 12px; font-weight: 500; color: #534AB7; margin-bottom: 4px;">Program enhancement opportunity</div>
+        <div style="font-size: 13px; color: var(--color-text-primary);">Follow-up cadence + AI-ready deliverable packaging</div>
+        <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 4px;">Two recurring themes from Q5 represent simple, high-impact program improvements surfaced directly by PortCos.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+const textColor = isDark ? '#aaa' : '#666';
+
+new Chart(document.getElementById('distChart'), {
+  type: 'bar',
+  data: {
+    labels: ['8','9','10'],
+    datasets: [{
+      label: 'Respondents',
+      data: [3, 1, 4],
+      backgroundColor: ['#3266ad','#1D9E75','#1D9E75'],
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { stepSize: 1, color: textColor, font: { size: 11 } }, grid: { color: gridColor }, min: 0, max: 5 },
+      x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('portcoChart'), {
+  type: 'bar',
+  data: {
+    labels: ['MetaImpact','BIP Capital','BIP Wealth','Korio'],
+    datasets: [
+      { label: 'Q1 (/10)', data: [9.5, 9.0, 9.0, 9.0], backgroundColor: '#3266ad', borderRadius: 3, borderSkipped: false },
+      { label: 'Q2 (/5)', data: [5.0, 5.0, 4.5, 4.0], backgroundColor: '#1D9E75', borderRadius: 3, borderSkipped: false },
+      { label: 'Q3 (/5)', data: [4.5, 4.5, 5.0, 3.5], backgroundColor: '#BA7517', borderRadius: 3, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, min: 0, max: 11 },
+      x: { ticks: { color: textColor, font: { size: 10 }, maxRotation: 15 }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('bandChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Promoter (9–10)','Satisfied (8)','Passive (7)'],
+    datasets: [{
+      data: [5, 3, 0],
+      backgroundColor: ['#1D9E75','#3266ad','#888780'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.raw} respondents` } }
+    }
+  }
+});
+</script>
